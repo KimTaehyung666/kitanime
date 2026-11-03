@@ -13,7 +13,7 @@
             {% if h.episode %}<span class="spot-eps">Episode {{ h.episode }}</span>{% endif %}
             <span class="spot-jam"><i class="far fa-clock"></i> {{ h.jam }}</span>
         </div>
-        <a class="spot-cta" href="/anime/{{ h.link.replace('https://anoboy.quest/','') }}">
+        <a class="spot-cta" href="/anime/{{ h.link.replace('https://anoboy.at/','') }}">
             <i class="fas fa-play"></i> Nonton Sekarang
         </a>
     </div>
@@ -37,7 +37,7 @@
 
 <div class="cgrid">
 {% for anime in anime_list %}
-<a href="/anime/{{ anime.link.replace('https://anoboy.quest/','') }}" class="acard">
+<a href="/anime/{{ anime.link.replace('https://anoboy.at/','') }}" class="acard">
     {% if anime.is_finished %}<span class="abadge badge-tamat">Tamat</span>
     {% elif anime.is_new %}<span class="abadge badge-new">NEW</span>{% endif %}
     {% if anime.episode %}<span class="abadge badge-eps"><i class="fas fa-play"></i>Eps {{ anime.episode }}</span>{% endif %}
@@ -75,7 +75,7 @@
 </div>
 <div class="cgrid">
 {% for m in featured_movies %}
-<a href="/anime/{{ m.link.replace('https://anoboy.quest/','') }}" class="acard">
+<a href="/anime/{{ m.link.replace('https://anoboy.at/','') }}" class="acard">
     <span class="abadge badge-movie">MOVIE</span>
     <img src="{{ m.cover }}" alt="{{ m.title }}" loading="lazy"
          onerror="this.src='https://via.placeholder.com/300x450/e5192c/fff?text=KN'">

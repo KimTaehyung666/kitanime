@@ -36,7 +36,7 @@ def is_fresh(jam_text):
         return False
 
 app = Flask(__name__)
-BASE_URL = "https://anoboy.quest/"
+BASE_URL = "https://anoboy.at/"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 class AnimeScraper:
@@ -253,7 +253,7 @@ class AnimeScraper:
                 for link in all_links:
                     href = link.get('href', '')
                     if ('one-punch' in href.lower() or 
-                        any(pattern in href for pattern in ['/201', '/202', 'anoboy.quest/201', 'anoboy.quest/202'])):
+                        any(pattern in href for pattern in ['/201', '/202', 'anoboy.at/201', 'anoboy.at/202'])):
                         
                         amv_div = link.find('div', class_='amv')
                         if not amv_div:
@@ -530,11 +530,11 @@ class AnimeScraper:
             # METHOD 3: Fallback - cari dari season list
             if not prev_next["prev"] and not prev_next["next"]:
                 seasons = self.extract_seasons_for_nav(soup)
-                current_path = current_url.replace('https://anoboy.quest/', '')
+                current_path = current_url.replace('https://anoboy.at/', '')
                 
                 for season in seasons:
                     for i, episode in enumerate(season["episodes"]):
-                        episode_path = episode["url"].replace('https://anoboy.quest/', '')
+                        episode_path = episode["url"].replace('https://anoboy.at/', '')
                         if episode_path == current_path:
                             # Previous episode
                             if i > 0:
@@ -1112,7 +1112,7 @@ def movie_list():
 @app.route('/anime/<path:anime_path>')
 def anime_detail_clean(anime_path):
     """Route bersih untuk detail anime"""
-    full_url = f"https://anoboy.quest/{anime_path}"
+    full_url = f"https://anoboy.at/{anime_path}"
     detail = scraper.get_anime_detail(full_url)
 
     # Skip prev/next untuk movie — cek dari judul aja
