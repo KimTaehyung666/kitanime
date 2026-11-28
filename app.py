@@ -35,6 +35,21 @@ def is_fresh(jam_text):
     except Exception:
         return False
 
+def short_jam(jam_text):
+    """'UP Selasa, 23:58 Wib' -> 'Selasa 23:58' buat timestamp kartu yang ringkas.
+
+    Tak terbaca dibiarkan apa adanya. Bentuk singkatnya tetap bisa dibaca
+    is_fresh(), jadi badge NEW tidak terganggu.
+    """
+    try:
+        m = re.search(r'(senin|selasa|rabu|kamis|jumat|sabtu|minggu)\D*?(\d{1,2})[:.](\d{2})',
+                      (jam_text or '').lower())
+        if not m:
+            return jam_text or ''
+        return f"{m.group(1).capitalize()} {int(m.group(2)):02d}:{m.group(3)}"
+    except Exception:
+        return jam_text or ''
+
 app = Flask(__name__)
 BASE_URL = "https://anoboy.at/"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
@@ -115,7 +130,7 @@ class AnimeScraper:
                             "title": clean_title,
                             "episode": episode,
                             "is_finished": is_finished,
-                            "jam": jam_div.text.strip() if jam_div else "Unknown",
+                            "jam": short_jam(jam_div.text.strip() if jam_div else "Unknown"),
                             "link": link['href'],
                             "cover": cover_url
                         }
@@ -210,7 +225,7 @@ class AnimeScraper:
                             
                             anime_data = {
                                 "title": clean_title,
-                                "jam": jam_div.text.strip() if jam_div else "Unknown",
+                                "jam": short_jam(jam_div.text.strip() if jam_div else "Unknown"),
                                 "link": href,
                                 "cover": cover_url
                             }
@@ -240,7 +255,7 @@ class AnimeScraper:
                                     
                                     anime_data = {
                                         "title": clean_title,
-                                        "jam": jam_div.text.strip() if jam_div else "Unknown",
+                                        "jam": short_jam(jam_div.text.strip() if jam_div else "Unknown"),
                                         "link": href,
                                         "cover": cover_url
                                     }
@@ -275,7 +290,7 @@ class AnimeScraper:
                                 
                                 anime_data = {
                                     "title": clean_title,
-                                    "jam": jam_div.text.strip() if jam_div else "Unknown",
+                                    "jam": short_jam(jam_div.text.strip() if jam_div else "Unknown"),
                                     "link": href,
                                     "cover": cover_url
                                 }
@@ -320,7 +335,7 @@ class AnimeScraper:
                             
                             movie_data = {
                                 "title": clean_title,
-                                "jam": jam_div.text.strip() if jam_div else "Unknown",
+                                "jam": short_jam(jam_div.text.strip() if jam_div else "Unknown"),
                                 "link": link['href'],
                                 "cover": cover_url,
                                 "type": "movie"
@@ -375,7 +390,7 @@ class AnimeScraper:
                         cover_url = self.resolve_url(img['src']) if img and img.get('src') else ""
                         item = {
                             "title": self.clean_title(title_div.text.strip()),
-                            "jam": jam_div.text.strip() if jam_div else "",
+                            "jam": short_jam(jam_div.text.strip() if jam_div else ""),
                             "link": link['href'],
                             "cover": cover_url
                         }
@@ -1089,7 +1104,7 @@ def index():
                          anime_list=anime_list, 
                          featured_movies=featured_movies,
                          current_page=page,
-                         genre_list=GENRE_LIST)
+                         genre_list=HOME_GENRE_LIST)
 
 @app.route('/search')
 def search():
@@ -1182,6 +1197,13 @@ GENRE_LIST = [
     ("live-action-movie", "Live Action"),
     ("rekomended",     "Rekomendasi"),
 ]
+
+# Chip genre di homepage: hanya yang paling umum (12 chip total bareng Movies
+# + Ongoing); sisanya tetap bisa dibuka lewat menu dropdown di navbar.
+HOME_GENRE_SLUGS = {"action", "adventure", "comedy", "drama", "fantasy",
+                    "horror", "romance", "slice-of-life", "supernatural",
+                    "thriller"}
+HOME_GENRE_LIST = [g for g in GENRE_LIST if g[0] in HOME_GENRE_SLUGS]
 
 @app.route('/genre/<slug>')
 def genre_page(slug):
