@@ -2,22 +2,46 @@
 {% block content %}
 
 {% if current_page == 1 and anime_list %}
-{% set h = anime_list[0] %}
-<section class="spot">
-    <div class="spot-bg" style="background-image:url('{{ h.cover }}')"></div>
-    <div class="spot-veil"></div>
-    <div class="spot-in">
-        <div class="spot-kick"><i class="fas fa-bolt"></i> Baru rilis</div>
-        <div class="spot-title">{{ h.title }}</div>
-        <div class="spot-meta">
-            {% if h.episode %}<span class="spot-eps">Episode {{ h.episode }}</span>{% endif %}
-            <span class="spot-jam"><i class="far fa-clock"></i> {{ h.jam }}</span>
+<section class="spot" id="heroSpot">
+    <div class="spot-track" id="heroTrack">
+    {% for h in anime_list[:5] %}
+        <div class="spot-slide">
+            <div class="spot-bg" style="background-image:url('{{ h.cover }}')"></div>
+            <div class="spot-veil"></div>
+            <div class="spot-in">
+                <div class="spot-kick"><i class="fas fa-bolt"></i> Baru rilis</div>
+                <div class="spot-title">{{ h.title }}</div>
+                <div class="spot-meta">
+                    {% if h.episode %}<span class="spot-eps">Episode {{ h.episode }}</span>{% endif %}
+                    <span class="spot-jam"><i class="far fa-clock"></i> {{ h.jam }}</span>
+                </div>
+                <a class="spot-cta" href="/anime/{{ h.link.replace('https://anoboy.at/','') }}">
+                    <i class="fas fa-play"></i> Nonton Sekarang
+                </a>
+            </div>
         </div>
-        <a class="spot-cta" href="/anime/{{ h.link.replace('https://anoboy.at/','') }}">
-            <i class="fas fa-play"></i> Nonton Sekarang
-        </a>
+    {% endfor %}
+    </div>
+    <div class="spot-dots" id="heroDots">
+    {% for h in anime_list[:5] %}
+        <button class="spot-dot{% if loop.first %} on{% endif %}" data-i="{{ loop.index0 }}" aria-label="Slide {{ loop.index }}"></button>
+    {% endfor %}
     </div>
 </section>
+<script>
+(function(){
+  var track=document.getElementById('heroTrack');
+  var dots=document.getElementById('heroDots');
+  if(!track||!dots) return;
+  var n=dots.children.length, pausedUntil=0;
+  function idx(){ return Math.round(track.scrollLeft/track.clientWidth); }
+  function go(i){ track.scrollTo({left:i*track.clientWidth,behavior:'smooth'}); }
+  function mark(){ var k=idx(); for(var j=0;j<n;j++) dots.children[j].classList.toggle('on',j===k); }
+  track.addEventListener('scroll',function(){ mark(); pausedUntil=Date.now()+8000; },{passive:true});
+  dots.addEventListener('click',function(e){ var b=e.target.closest('.spot-dot'); if(!b) return; pausedUntil=Date.now()+10000; go(+b.dataset.i); });
+  setInterval(function(){ if(document.hidden||Date.now()<pausedUntil) return; go((idx()+1)%n); },6000);
+})();
+</script>
 {% endif %}
 
 <div class="chips">
